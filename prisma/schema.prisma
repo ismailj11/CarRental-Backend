@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/DAL/Prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model car {
+  id            Int           @id(map: "PK__cars__3213E83FB6C1B44A") @default(autoincrement())
+  category_id   Int?
+  location_id   Int?
+  brand         String?       @db.NVarChar(100)
+  model         String?       @db.NVarChar(100)
+  plate         String?       @db.NVarChar(50)
+  price_per_day Decimal?      @db.Decimal(10, 2)
+  status        String?       @db.NVarChar(50)
+  category      category?     @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_car_category")
+  location      location?     @relation(fields: [location_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_car_location")
+  car_image     car_image[]
+  reservation   reservation[]
+}
+
+model car_image {
+  id        Int     @id(map: "PK__car_imag__3213E83F3B3E3505") @default(autoincrement())
+  car_id    Int?
+  image_url String?
+  car       car?    @relation(fields: [car_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_car_image_car")
+}
+
+model category {
+  id   Int     @id(map: "PK__categori__3213E83FC7CE65F7") @default(autoincrement())
+  name String? @db.NVarChar(100)
+  car  car[]
+}
+
+model location {
+  id                                                   Int           @id(map: "PK__location__3213E83F04A300E4") @default(autoincrement())
+  name                                                 String?       @db.NVarChar(100)
+  city                                                 String?       @db.NVarChar(100)
+  address                                              String?       @db.NVarChar(255)
+  car                                                  car[]
+  reservation_reservation_pickup_location_idTolocation reservation[] @relation("reservation_pickup_location_idTolocation")
+  reservation_reservation_return_location_idTolocation reservation[] @relation("reservation_return_location_idTolocation")
+}
+
+model pricing_setting {
+  id                        Int      @id(map: "PK__pricing___3213E83F5213C6A2")
+  currency                  String?  @db.NVarChar(10)
+  service_fee               Decimal? @db.Decimal(10, 2)
+  one_way_fee               Decimal? @db.Decimal(10, 2)
+  cancellation_notice_hours Int?
+}
+
+model reservation {
+  id                                                Int       @id(map: "PK__reservat__3213E83FC6C57B9D") @default(autoincrement())
+  user_id                                           Int?
+  car_id                                            Int?
+  pickup_location_id                                Int?
+  return_location_id                                Int?
+  pickup_at                                         DateTime?
+  return_at                                         DateTime?
+  total_amount                                      Decimal?  @db.Decimal(10, 2)
+  status                                            String?   @db.NVarChar(50)
+  car                                               car?      @relation(fields: [car_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_reservation_car")
+  location_reservation_pickup_location_idTolocation location? @relation("reservation_pickup_location_idTolocation", fields: [pickup_location_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_reservation_pickup_location")
+  location_reservation_return_location_idTolocation location? @relation("reservation_return_location_idTolocation", fields: [return_location_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_reservation_return_location")
+  user                                              user?     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_reservation_user")
+}
+
+model role {
+  id   Int     @id(map: "PK__roles__3213E83F47F28ECA") @default(autoincrement())
+  name String? @db.NVarChar(50)
+  user user[]
+}
+
+model user {
+  id            Int           @id(map: "PK__users__3213E83FF0A57BDC") @default(autoincrement())
+  full_name     String?       @db.NVarChar(150)
+  email         String?       @unique(map: "UQ_user_email") @db.NVarChar(255)
+  password_hash String?       @db.NVarChar(255)
+  role_id       Int?
+  reservation   reservation[]
+  role          role?         @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_user_role")
+}
+
+model sysdiagrams {
+  name         String @db.NVarChar(128)
+  principal_id Int
+  diagram_id   Int    @id(map: "PK__sysdiagr__C2B05B612C050A7E") @default(autoincrement())
+  version      Int?
+  definition   Bytes?
+
+  @@unique([principal_id, name], map: "UK_principal_name")
+}

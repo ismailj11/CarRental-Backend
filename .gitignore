@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Generated Prisma client
+/src/DAL/Prisma/
+
+# Build output
+dist/
+
+# Logs
+*.log
+
+# AI agent tooling
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
